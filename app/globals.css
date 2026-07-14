@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+/*
+  디자인 토큰 — DESIGN_SYSTEM.md 기준
+  news-collector와 같은 값을 쓴다 (두 프로젝트의 톤을 맞추기 위함).
+  색상은 여기서만 정하고, 컴포넌트에는 hex 값을 직접 쓰지 않는다.
+  토큰 이름은 용도에 따라 네 갈래로 나뉜다:
+    surface-* (배경) / text-* (글자) / accent-* (강조) / border-* (테두리)
+
+  대시보드에만 있는 것 — chart-* (차트 계열색) / delta-* (증감 상태색):
+    news-collector에는 차트가 없어서 이 토큰이 없다.
+    값의 근거는 dashboard-PRD.md §6-3 (접근성 검증을 실제로 돌려 통과한 값).
+
+  다크모드:
+    아래 :root에 라이트 값을, [data-theme="dark"]에 다크 값을 둔다.
+    컴포넌트는 토큰 이름만 쓰므로, 테마가 바뀌어도 코드는 그대로다.
+*/
+
+/* --- 라이트 (기본) --- */
+:root {
+  /* 배경 */
+  --surface-canvas: #ffffff; /* 페이지 기본 배경 */
+  --surface-soft: #f7f7f7; /* 옅은 배경 — 카드, hover */
+  --surface-strong: #f2f2f2; /* 진한 배경 — 로딩 뼈대 */
+
+  /* 글자 */
+  --text-ink: #222222; /* 제목·본문 (순수 검정 아님) */
+  --text-body: #3f3f3f; /* 보조 본문 */
+  --text-muted: #6a6a6a; /* 지표 이름, 축 라벨 */
+  --text-muted-soft: #929292; /* 비활성 링크 */
+  --text-on-primary: #ffffff; /* 강조색 버튼 위 글자 (양쪽 동일) */
+  --text-error: #c13515; /* 에러 문구 */
+
+  /* 강조 (아껴 쓴다 — 화면당 1~2곳) */
+  --accent-primary: #ff385c;
+  --accent-primary-active: #e00b41;
+  --accent-primary-disabled: #ffd1da;
+  --accent-legal-link: #428bff;
+
+  /* 테두리 */
+  --border-hairline: #dddddd;
+  --border-hairline-soft: #ebebeb;
+  --border-strong: #c1c1c1;
+
+  /*
+    차트 계열색 (PRD §6-3) — 색은 '항목 이름'에 고정한다.
+    정렬이 바뀌어도 'SNS'는 언제나 chart-2다. 순위를 따라가면 안 된다.
+  */
+  --chart-1: #2a78d6; /* 파랑 */
+  --chart-2: #1baf7a; /* 청록 */
+  --chart-3: #eda100; /* 노랑 */
+  --chart-4: #008300; /* 초록 */
+
+  /* 증감 상태색 (KPI 카드) — 차트 색과 섞어 쓰지 않는다 */
+  --delta-up: #0ca30c; /* 상승 */
+  --delta-down: #d03b3b; /* 하락 */
+
+  /* 차트 보조선 */
+  --chart-grid: #ebebeb;
+  --chart-axis: #c1c1c1;
+
+  /* 그림자 — 다크에서는 검은 그림자가 안 보여서 밝은 테두리로 바꾼다 */
+  --shadow-card:
+    rgba(0, 0, 0, 0.02) 0 0 0 1px, rgba(0, 0, 0, 0.04) 0 2px 6px,
+    rgba(0, 0, 0, 0.1) 0 4px 8px;
+}
+
+/* --- 다크 (사용자가 토글로 고른 경우) --- */
+:root[data-theme="dark"] {
+  --surface-canvas: #121212;
+  --surface-soft: #1c1c1c;
+  --surface-strong: #262626;
+
+  --text-ink: #f5f5f5;
+  --text-body: #d4d4d4;
+  --text-muted: #a0a0a0;
+  --text-muted-soft: #707070;
+  --text-on-primary: #ffffff;
+  --text-error: #ff6b52;
+
+  --accent-primary: #ff5a6e;
+  --accent-primary-active: #ff7a8c;
+  --accent-primary-disabled: #4a2530;
+  --accent-legal-link: #6ea8ff;
+
+  --border-hairline: #3a3a3a;
+  --border-hairline-soft: #2a2a2a;
+  --border-strong: #545454;
+
+  /* 다크 값은 라이트를 뒤집은 게 아니라, 어두운 배경에 맞게 따로 고른 값이다 */
+  --chart-1: #3987e5;
+  --chart-2: #199e70;
+  --chart-3: #c98500;
+  --chart-4: #008300;
+
+  --delta-up: #0ca30c;
+  --delta-down: #e66767;
+
+  --chart-grid: #2a2a2a;
+  --chart-axis: #545454;
+
+  --shadow-card:
+    rgba(0, 0, 0, 0.5) 0 4px 12px, rgba(255, 255, 255, 0.08) 0 0 0 1px;
+}
+
+/* --- OS가 다크인데 사용자가 따로 고르지 않았다면 다크를 따른다 --- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-canvas: #121212;
+    --surface-soft: #1c1c1c;
+    --surface-strong: #262626;
+
+    --text-ink: #f5f5f5;
+    --text-body: #d4d4d4;
+    --text-muted: #a0a0a0;
+    --text-muted-soft: #707070;
+    --text-on-primary: #ffffff;
+    --text-error: #ff6b52;
+
+    --accent-primary: #ff5a6e;
+    --accent-primary-active: #ff7a8c;
+    --accent-primary-disabled: #4a2530;
+    --accent-legal-link: #6ea8ff;
+
+    --border-hairline: #3a3a3a;
+    --border-hairline-soft: #2a2a2a;
+    --border-strong: #545454;
+
+    --chart-1: #3987e5;
+    --chart-2: #199e70;
+    --chart-3: #c98500;
+    --chart-4: #008300;
+
+    --delta-up: #0ca30c;
+    --delta-down: #e66767;
+
+    --chart-grid: #2a2a2a;
+    --chart-axis: #545454;
+
+    --shadow-card:
+      rgba(0, 0, 0, 0.5) 0 4px 12px, rgba(255, 255, 255, 0.08) 0 0 0 1px;
+  }
+}
+
+/* Tailwind 클래스(bg-surface-canvas 등)가 위 변수를 그대로 따라간다 */
+@theme inline {
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface-strong: var(--surface-strong);
+
+  --color-text-ink: var(--text-ink);
+  --color-text-body: var(--text-body);
+  --color-text-muted: var(--text-muted);
+  --color-text-muted-soft: var(--text-muted-soft);
+  --color-text-on-primary: var(--text-on-primary);
+  --color-text-error: var(--text-error);
+
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-primary-active: var(--accent-primary-active);
+  --color-accent-primary-disabled: var(--accent-primary-disabled);
+  --color-accent-legal-link: var(--accent-legal-link);
+
+  --color-border-hairline: var(--border-hairline);
+  --color-border-hairline-soft: var(--border-hairline-soft);
+  --color-border-strong: var(--border-strong);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+
+  --color-delta-up: var(--delta-up);
+  --color-delta-down: var(--delta-down);
+
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+
+  --shadow-card-hover: var(--shadow-card);
+
+  /* --- 간격 (4px 기본 단위) --- */
+  --spacing-xxs: 2px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-base: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 48px;
+  --spacing-section: 64px;
+
+  /* --- 모서리 둥글기 --- */
+  --radius-sm: 8px; /* 버튼, 입력창 */
+  --radius-md: 14px; /* 카드 */
+  --radius-xl: 32px; /* 기간 필터 스트립 */
+
+  /* --- 글꼴 (한글 우선, 없으면 시스템 글꼴) --- */
+  --font-sans:
+    var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo",
+    "Malgun Gothic", sans-serif;
+
+  /* --- 로딩 중 뼈대 위를 지나가는 빛줄기 (SkeletonCard) --- */
+  --animate-shimmer: shimmer 1.6s infinite;
+}
+
+/* 왼쪽 밖에서 오른쪽 밖으로 빛이 한 번 훑고 지나간다 */
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* 움직임을 불편해하는 사용자에게는 애니메이션을 멈춘다 */
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer {
+    animation: none;
+  }
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: var(--text-ink);
+  font-family: var(--font-sans);
+}
+
+/* 숫자가 세로로 줄 맞도록 (KPI 카드, 표, 차트 축 눈금) */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
