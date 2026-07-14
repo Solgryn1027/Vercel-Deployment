@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 /**
  * CategoryPieChart — 상품 카테고리별 매출 비중 (PRD F-006)
  *
@@ -26,19 +28,13 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+import {
+  CATEGORY_COLOR,
+  CHART_AXIS,
+  SLICE_GAP,
+} from "@/components/chartColors";
 import { formatRatio, formatWon } from "@/lib/formatters";
-import type { CategoryName, CategorySlice } from "@/lib/types";
-
-/**
- * 카테고리 이름 → 색 토큰.
- * 데이터에는 색이 실려 오지 않는다. 매핑은 화면이 들고 있는다.
- */
-const CATEGORY_COLOR: Record<CategoryName, string> = {
-  구독: "var(--chart-1)",
-  라이선스: "var(--chart-2)",
-  컨설팅: "var(--chart-3)",
-  기타: "var(--chart-4)",
-};
+import type { CategorySlice } from "@/lib/types";
 
 type CategoryPieChartProps = {
   /** 카테고리별 비중. ratio 합은 1이다 */
@@ -47,7 +43,7 @@ type CategoryPieChartProps = {
   height?: number;
 };
 
-export default function CategoryPieChart({
+function CategoryPieChart({
   data,
   height = 280,
 }: CategoryPieChartProps) {
@@ -66,11 +62,11 @@ export default function CategoryPieChart({
             outerRadius="72%"
             // 조각 사이를 살짝 띄워 경계가 색에 기대지 않게 한다
             paddingAngle={2}
-            stroke="var(--surface-soft)"
+            stroke={SLICE_GAP}
             strokeWidth={2}
             isAnimationActive={false}
             label={renderSliceLabel}
-            labelLine={{ stroke: "var(--chart-axis)" }}
+            labelLine={{ stroke: CHART_AXIS }}
           >
             {data.map((slice) => (
               <Cell key={slice.name} fill={CATEGORY_COLOR[slice.name]} />
@@ -176,7 +172,7 @@ function CategoryTooltip({ active, payload }: CategoryTooltipProps) {
   const slice = item.payload;
 
   return (
-    <div className="rounded-sm border border-border-hairline bg-surface-canvas px-md py-sm shadow-card-hover">
+    <div className="rounded-sm border border-border-hairline bg-surface-card px-md py-sm shadow-card-hover">
       <p className="text-xs text-text-muted">{slice.name}</p>
       <p className="tabular mt-xxs text-sm font-semibold text-text-ink">
         {formatWon(slice.value)}
@@ -187,3 +183,13 @@ function CategoryTooltip({ active, payload }: CategoryTooltipProps) {
     </div>
   );
 }
+
+
+/*
+  memo — 받은 props가 그대로면 다시 그리지 않는다.
+
+  부모(DashboardView)는 isLoading·lastUpdated가 바뀔 때도 리렌더된다.
+  그때 이 컴포넌트의 데이터는 하나도 안 바뀌었는데 따라 그리는 것은 낭비다.
+  (Recharts는 SVG를 통째로 다시 계산하므로 특히 비싸다)
+*/
+export default memo(CategoryPieChart);

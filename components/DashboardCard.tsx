@@ -43,14 +43,34 @@ export default function DashboardCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const hasHeader = title !== undefined || action !== undefined;
 
+  /*
+    제목의 무게를 단계에 따라 나눈다.
+    h2(차트 섹션)는 그 칸의 주인공이라 또렷하게(ink),
+    h3(KPI 라벨)는 바로 아래 큰 숫자가 주인공이라 뒤로 물러난다(muted).
+    둘 다 진하게 하면 숫자와 이름이 서로 시선을 뺏는다.
+  */
+  const headingClass =
+    headingLevel === 2
+      ? "text-base font-semibold text-text-ink"
+      : "text-sm font-semibold text-text-muted";
+
   return (
-    <section className="flex flex-col rounded-md border border-border-hairline bg-surface-soft p-base">
+    <section
+      className={[
+        "flex flex-col rounded-md border border-border-hairline bg-surface-card p-lg",
+        // 마우스를 올리면 카드가 살짝 떠오른다.
+        // 그림자 값은 토큰(--shadow-card)이라 다크모드에서는 자동으로
+        // '검은 그림자' 대신 '밝은 테두리'로 바뀐다 — 어두운 배경에서는
+        // 검은 그림자가 보이지 않기 때문이다.
+        "transition-[box-shadow,transform] duration-200 hover:shadow-card-hover",
+        // 뜨는 움직임은 motion-safe에서만. 멀미를 느끼는 사용자에겐 그림자만 준다
+        "motion-safe:hover:-translate-y-0.5",
+      ].join(" ")}
+    >
       {hasHeader ? (
         <header className="flex items-start justify-between gap-sm">
           {title !== undefined ? (
-            <Heading className="text-sm font-semibold text-text-muted">
-              {title}
-            </Heading>
+            <Heading className={headingClass}>{title}</Heading>
           ) : null}
           {action}
         </header>

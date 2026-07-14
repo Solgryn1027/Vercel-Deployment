@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 /**
  * RevenueLineChart — 기간별 매출 추이 라인 차트 (PRD F-004)
  *
@@ -24,6 +26,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import {
+  AXIS_TICK,
+  CHART_AXIS,
+  CHART_GRID,
+  SERIES_REVENUE,
+} from "@/components/chartColors";
 import { formatWon, formatWonShort } from "@/lib/formatters";
 import type { MonthlyPoint } from "@/lib/types";
 
@@ -34,7 +42,7 @@ type RevenueLineChartProps = {
   height?: number;
 };
 
-export default function RevenueLineChart({
+function RevenueLineChart({
   data,
   height = 320,
 }: RevenueLineChartProps) {
@@ -48,16 +56,16 @@ export default function RevenueLineChart({
           margin={{ top: 8, right: 16, bottom: 4, left: 8 }}
         >
           <CartesianGrid
-            stroke="var(--chart-grid)"
+            stroke={CHART_GRID}
             strokeDasharray="4 4"
             vertical={false}
           />
 
           <XAxis
             dataKey="label"
-            tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+            tick={AXIS_TICK}
             tickLine={false}
-            axisLine={{ stroke: "var(--chart-axis)" }}
+            axisLine={{ stroke: CHART_AXIS }}
             // 모바일에서 라벨이 겹치면 Recharts가 알아서 몇 개를 건너뛴다
             interval="preserveStartEnd"
             minTickGap={12}
@@ -66,7 +74,7 @@ export default function RevenueLineChart({
           <YAxis
             // 0에서 시작한다 — 0을 자르면 정체가 급등락처럼 보인다
             domain={[0, "auto"]}
-            tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+            tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
             tickFormatter={formatWonShort}
@@ -76,17 +84,17 @@ export default function RevenueLineChart({
           <Tooltip
             content={<RevenueTooltip />}
             // 선 위 아무 데나 올려도 가장 가까운 점을 잡아준다
-            cursor={{ stroke: "var(--chart-axis)", strokeDasharray: "4 4" }}
+            cursor={{ stroke: CHART_AXIS, strokeDasharray: "4 4" }}
           />
 
           <Line
             type="monotone"
             dataKey="value"
             name="매출"
-            stroke="var(--chart-1)"
+            stroke={SERIES_REVENUE}
             strokeWidth={2}
             // 점이 많으면 동그라미가 다닥다닥 붙어 지저분해진다
-            dot={data.length <= 12 ? { r: 3, fill: "var(--chart-1)" } : false}
+            dot={data.length <= 12 ? { r: 3, fill: SERIES_REVENUE } : false}
             activeDot={{ r: 5 }}
             // 움직임을 불편해하는 사용자를 위해 그리는 애니메이션은 켜지 않는다
             isAnimationActive={false}
@@ -123,7 +131,7 @@ function RevenueTooltip({ active, label, payload }: RevenueTooltipProps) {
   }
 
   return (
-    <div className="rounded-sm border border-border-hairline bg-surface-canvas px-md py-sm shadow-card-hover">
+    <div className="rounded-sm border border-border-hairline bg-surface-card px-md py-sm shadow-card-hover">
       <p className="text-xs text-text-muted">{label}</p>
       <p className="tabular mt-xxs text-sm font-semibold text-text-ink">
         {formatWon(item.value)}
@@ -131,3 +139,13 @@ function RevenueTooltip({ active, label, payload }: RevenueTooltipProps) {
     </div>
   );
 }
+
+
+/*
+  memo — 받은 props가 그대로면 다시 그리지 않는다.
+
+  부모(DashboardView)는 isLoading·lastUpdated가 바뀔 때도 리렌더된다.
+  그때 이 컴포넌트의 데이터는 하나도 안 바뀌었는데 따라 그리는 것은 낭비다.
+  (Recharts는 SVG를 통째로 다시 계산하므로 특히 비싸다)
+*/
+export default memo(RevenueLineChart);

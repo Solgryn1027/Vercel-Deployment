@@ -1,3 +1,6 @@
+"use client";
+
+import { memo } from "react";
 /**
  * InsightPanel — 차트 옆에 붙는 짧은 해설 (예: "12월 매출, 전월 대비 -3.5%")
  *
@@ -28,7 +31,7 @@ type InsightPanelProps = {
   insights: Insight[];
 };
 
-export default function InsightPanel({ insights }: InsightPanelProps) {
+function InsightPanel({ insights }: InsightPanelProps) {
   return (
     <DashboardCard
       title="인사이트"
@@ -62,3 +65,13 @@ export default function InsightPanel({ insights }: InsightPanelProps) {
     </DashboardCard>
   );
 }
+
+
+/*
+  memo — 받은 props가 그대로면 다시 그리지 않는다.
+
+  부모(DashboardView)는 isLoading·lastUpdated가 바뀔 때도 리렌더된다.
+  그때 이 컴포넌트의 데이터는 하나도 안 바뀌었는데 따라 그리는 것은 낭비다.
+  (Recharts는 SVG를 통째로 다시 계산하므로 특히 비싸다)
+*/
+export default memo(InsightPanel);

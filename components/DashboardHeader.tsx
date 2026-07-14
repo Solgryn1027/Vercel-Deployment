@@ -36,7 +36,9 @@ export default function DashboardHeader({
   return (
     <header className="flex flex-wrap items-start justify-between gap-base">
       <div>
-        <h1 className="text-2xl font-bold text-text-ink">{title}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-text-ink">
+          {title}
+        </h1>
 
         <p className="mt-xxs text-sm text-text-muted">
           {/*
@@ -64,7 +66,7 @@ export default function DashboardHeader({
           type="button"
           onClick={onRefresh}
           disabled={isLoading}
-          className="flex items-center gap-xs rounded-sm border border-border-strong px-md py-sm text-sm font-semibold text-text-body transition-colors hover:bg-surface-strong disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-xs rounded-full border border-border-strong bg-surface-card px-base py-sm text-sm font-semibold text-text-body transition-colors hover:bg-surface-strong disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshIcon spinning={isLoading} />
           {/* 좁은 화면에서는 아이콘만 남긴다 */}

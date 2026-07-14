@@ -1,3 +1,4 @@
+"use client";
 /**
  * KpiCard — 지표 1개를 큰 숫자로 보여주는 카드 (PRD F-002)
  *
@@ -10,7 +11,7 @@
  * 색은 토큰만 쓴다 (globals.css). 컴포넌트에 hex를 직접 쓰지 않는다.
  */
 
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import DashboardCard from "@/components/DashboardCard";
 import { formatChange, formatKpiValue } from "@/lib/formatters";
 import type { KpiUnit } from "@/lib/types";
@@ -34,7 +35,7 @@ type KpiCardProps = {
   icon?: ReactNode;
 };
 
-export default function KpiCard({
+function KpiCard({
   label,
   value,
   change,
@@ -100,3 +101,13 @@ function getDirection(change: number): Direction {
   }
   return { className: "text-text-muted", arrow: "–", readAs: "변화 없음" };
 }
+
+
+/*
+  memo — 받은 props가 그대로면 다시 그리지 않는다.
+
+  부모(DashboardView)는 isLoading·lastUpdated가 바뀔 때도 리렌더된다.
+  그때 이 컴포넌트의 데이터는 하나도 안 바뀌었는데 따라 그리는 것은 낭비다.
+  (Recharts는 SVG를 통째로 다시 계산하므로 특히 비싸다)
+*/
+export default memo(KpiCard);

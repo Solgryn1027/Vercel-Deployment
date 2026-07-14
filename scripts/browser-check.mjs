@@ -241,8 +241,18 @@ try {
 
     const colors = await page.evaluate(() => {
       const root = getComputedStyle(document.documentElement);
-      const body = getComputedStyle(document.body).backgroundColor;
       const pick = (name) => root.getPropertyValue(name).trim();
+
+      /*
+        차트는 body가 아니라 **카드 면 위에** 그려진다.
+        그러니 대비도 카드 배경과 재야 한다 — body와 재면 엉뚱한 곳을 검사하게 된다.
+        (실제 카드에서 배경색을 읽어온다. 토큰이 바뀌어도 검사는 따라온다)
+      */
+      const card = document.querySelector("main section.rounded-md");
+      const surface = card
+        ? getComputedStyle(card).backgroundColor
+        : getComputedStyle(document.body).backgroundColor;
+
       // CSS 변수를 실제 rgb로 바꾸기 위해 임시 요소에 칠해본다
       const probe = document.createElement("div");
       document.body.appendChild(probe);
@@ -251,7 +261,8 @@ try {
         return getComputedStyle(probe).color;
       };
       const out = {
-        canvas: body,
+        canvas: surface,
+        page: getComputedStyle(document.body).backgroundColor,
         ink: resolve(pick("--text-ink")),
         muted: resolve(pick("--text-muted")),
         chart1: resolve(pick("--chart-1")),
@@ -274,12 +285,15 @@ try {
     const textOk = ratios.ink >= 4.5 && ratios.muted >= 4.5;
     const pass = isDark && chartsOk && textOk;
 
+    // 카드는 바탕보다 밝아야 '떠 있는' 것으로 읽힌다 (라이트/다크 모두)
+    const cardLighter = luminance(bg) > luminance(toRgb(colors.page));
+
     record(
       5,
       "다크모드 색 대비",
-      pass,
-      "다크 배경에서 차트 4색 모두 ≥3:1, 본문·보조 글자 ≥4.5:1 (WCAG)",
-      `배경 ${colors.canvas} · 차트 ${ratios.chart1}/${ratios.chart2}/${ratios.chart3}/${ratios.chart4} · 글자 ink ${ratios.ink} muted ${ratios.muted}`,
+      pass && cardLighter,
+      "다크에서 카드 면 기준 차트 4색 ≥3:1, 글자 ≥4.5:1 (WCAG) · 카드가 바탕보다 밝음",
+      `카드 ${colors.canvas} / 바탕 ${colors.page} (카드가 ${cardLighter ? "더 밝음 ✓" : "더 어두움 ✗"}) · 차트 ${ratios.chart1}/${ratios.chart2}/${ratios.chart3}/${ratios.chart4} · 글자 ${ratios.ink}/${ratios.muted}`,
     );
 
     await page.close();

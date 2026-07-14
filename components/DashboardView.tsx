@@ -24,23 +24,15 @@ import DashboardHeader from "@/components/DashboardHeader";
 import DepartmentBarChart from "@/components/DepartmentBarChart";
 import InsightPanel from "@/components/InsightPanel";
 import KpiCard from "@/components/KpiCard";
+import { KPI_ICON } from "@/components/KpiIcons";
 import RevenueLineChart from "@/components/RevenueLineChart";
 import { buildInsights } from "@/lib/insights";
 import type {
   DashboardError,
   DashboardPayload,
   DashboardResponse,
-  KpiId,
   Period,
 } from "@/lib/types";
-
-/** KPI 종류별 아이콘. 지표가 늘면 여기만 고친다 */
-const KPI_ICON: Record<KpiId, React.ReactNode> = {
-  revenue: <CoinIcon />,
-  signups: <UserIcon />,
-  activeUsers: <PulseIcon />,
-  conversionRate: <TargetIcon />,
-};
 
 /** 네트워크 자체가 끊겼을 때 (서버 응답을 못 받은 경우) */
 const NETWORK_ERROR: DashboardError = {
@@ -216,64 +208,16 @@ function ErrorNotice({
   return (
     <div
       role="alert"
-      className="mt-xl rounded-md border border-border-hairline bg-surface-soft p-lg text-center"
+      className="mt-xl rounded-md border border-border-hairline bg-surface-card p-lg text-center"
     >
       <p className="text-sm text-text-error">{message}</p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-md rounded-sm border border-border-strong px-md py-sm text-sm font-semibold text-text-body hover:bg-surface-strong"
+        className="mt-md rounded-full border border-border-strong px-base py-sm text-sm font-semibold text-text-body hover:bg-surface-strong"
       >
         다시 시도
       </button>
     </div>
-  );
-}
-
-/* 아이콘 — 선으로만 그린 단순한 모양. 색은 부모가 정한다(currentColor) */
-const iconProps = {
-  width: 18,
-  height: 18,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.8,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-};
-
-function CoinIcon() {
-  return (
-    <svg {...iconProps}>
-      <circle cx="12" cy="12" r="8" />
-      <path d="M12 8v8M9.5 10h5M9.5 14h5" />
-    </svg>
-  );
-}
-
-function UserIcon() {
-  return (
-    <svg {...iconProps}>
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M5 20a7 7 0 0 1 14 0" />
-    </svg>
-  );
-}
-
-function PulseIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M3 12h4l2.5-6 5 12L17 12h4" />
-    </svg>
-  );
-}
-
-function TargetIcon() {
-  return (
-    <svg {...iconProps}>
-      <circle cx="12" cy="12" r="8" />
-      <circle cx="12" cy="12" r="3.5" />
-      <path d="M12 4v2M12 18v2M4 12h2M18 12h2" />
-    </svg>
   );
 }

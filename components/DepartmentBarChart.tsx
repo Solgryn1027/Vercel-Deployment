@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 /**
  * DepartmentBarChart — 부서별 실적을 막대로 비교한다 (PRD F-005)
  *
@@ -30,6 +32,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import {
+  AXIS_TICK,
+  CHART_AXIS,
+  CHART_GRID,
+  HOVER_FILL,
+  SERIES_REVENUE,
+} from "@/components/chartColors";
 import { formatRatio, formatWon, formatWonShort } from "@/lib/formatters";
 import type { DepartmentSlice } from "@/lib/types";
 
@@ -40,7 +49,7 @@ type DepartmentBarChartProps = {
   height?: number;
 };
 
-export default function DepartmentBarChart({
+function DepartmentBarChart({
   data,
   height = 280,
 }: DepartmentBarChartProps) {
@@ -54,7 +63,7 @@ export default function DepartmentBarChart({
           margin={{ top: 4, right: 56, bottom: 4, left: 8 }}
         >
           <CartesianGrid
-            stroke="var(--chart-grid)"
+            stroke={CHART_GRID}
             strokeDasharray="4 4"
             horizontal={false}
           />
@@ -63,16 +72,16 @@ export default function DepartmentBarChart({
             type="number"
             // 0에서 시작한다 — 0을 자르면 막대 길이 비교가 거짓말이 된다
             domain={[0, "auto"]}
-            tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+            tick={AXIS_TICK}
             tickLine={false}
-            axisLine={{ stroke: "var(--chart-axis)" }}
+            axisLine={{ stroke: CHART_AXIS }}
             tickFormatter={formatWonShort}
           />
 
           <YAxis
             type="category"
             dataKey="name"
-            tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+            tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
             width={72}
@@ -80,13 +89,13 @@ export default function DepartmentBarChart({
 
           <Tooltip
             content={<DepartmentTooltip />}
-            cursor={{ fill: "var(--surface-strong)" }}
+            cursor={{ fill: HOVER_FILL }}
           />
 
           <Bar dataKey="value" name="실적" isAnimationActive={false} radius={4}>
             {data.map((slice) => (
               // 색은 전부 같지만, Cell을 써야 나중에 강조(선택된 부서만 진하게)를 붙이기 쉽다
-              <Cell key={slice.name} fill="var(--chart-1)" />
+              <Cell key={slice.name} fill={SERIES_REVENUE} />
             ))}
 
             {/*
@@ -142,7 +151,7 @@ function DepartmentTooltip({ active, payload }: DepartmentTooltipProps) {
   const slice = item.payload;
 
   return (
-    <div className="rounded-sm border border-border-hairline bg-surface-canvas px-md py-sm shadow-card-hover">
+    <div className="rounded-sm border border-border-hairline bg-surface-card px-md py-sm shadow-card-hover">
       <p className="text-xs text-text-muted">{slice.name}</p>
       <p className="tabular mt-xxs text-sm font-semibold text-text-ink">
         {formatWon(slice.value)}
@@ -153,3 +162,13 @@ function DepartmentTooltip({ active, payload }: DepartmentTooltipProps) {
     </div>
   );
 }
+
+
+/*
+  memo — 받은 props가 그대로면 다시 그리지 않는다.
+
+  부모(DashboardView)는 isLoading·lastUpdated가 바뀔 때도 리렌더된다.
+  그때 이 컴포넌트의 데이터는 하나도 안 바뀌었는데 따라 그리는 것은 낭비다.
+  (Recharts는 SVG를 통째로 다시 계산하므로 특히 비싸다)
+*/
+export default memo(DepartmentBarChart);

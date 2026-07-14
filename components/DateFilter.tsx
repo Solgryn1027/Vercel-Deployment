@@ -65,11 +65,19 @@ export default function DateFilter({
   }
 
   return (
+    /*
+      세그먼트 컨트롤 (Airbnb의 'Any type / Room / Entire home' 형태)
+
+      선택된 칸을 검정으로 꽉 채우지 않는다.
+      흰 바탕 그대로 두고 **진한 테두리**만 두른다 — 참고 디자인의 방식이다.
+      꽉 채운 검정은 '눌러서 실행하는 버튼'처럼 보여서,
+      "지금 이걸 보고 있다"는 상태 표시와 뜻이 섞인다.
+    */
     <div
       role="radiogroup"
       aria-label="조회 기간"
       onKeyDown={handleKeyDown}
-      className="inline-flex gap-xxs rounded-xl border border-border-hairline bg-surface-soft p-xxs"
+      className="inline-flex gap-xxs rounded-sm border border-border-hairline bg-surface-card p-xxs"
     >
       {OPTIONS.map((option) => {
         const selected = option.value === value;
@@ -85,12 +93,12 @@ export default function DateFilter({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.value)}
             className={[
-              "rounded-xl px-base py-sm text-sm font-semibold transition-colors",
+              "rounded-sm px-base py-sm text-sm transition-colors",
               "disabled:cursor-not-allowed disabled:opacity-50",
               selected
-                ? // '완료/확정' 성격의 선택은 브랜드 레드가 아니라 ink 블랙이다 (DESIGN_SYSTEM)
-                  "bg-text-ink text-text-on-primary"
-                : "text-text-muted hover:bg-surface-strong hover:text-text-body",
+                ? // 테두리만으로 선택을 표시한다. 자리를 밀지 않도록 안쪽 테두리(ring)를 쓴다
+                  "bg-surface-card font-semibold text-text-ink ring-1 ring-text-ink"
+                : "font-medium text-text-muted hover:bg-surface-strong hover:text-text-body",
             ].join(" ")}
           >
             {option.label}
