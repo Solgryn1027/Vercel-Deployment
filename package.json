@@ -8,9 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "check": "node scripts/browser-check.mjs",
-    "lcp": "node scripts/measure-lcp.mjs"
+    "lcp": "node scripts/measure-lcp.mjs",
+    "seed": "tsx scripts/gen-seed.ts",
+    "check:mapping": "tsx scripts/check-mapping.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.110.4",
     "next": "15.5.20",
     "react": "19.1.0",
     "react-dom": "19.1.0",
@@ -27,6 +30,7 @@
     "eslint-config-next": "15.5.20",
     "playwright": "^1.61.1",
     "tailwindcss": "^4",
+    "tsx": "^4.23.1",
     "typescript": "^5"
   }
 }

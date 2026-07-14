@@ -21,6 +21,13 @@ import {
   MONTHLY_RECORDS,
   type MonthlyRecord,
 } from "./mockData";
+import { getSupabaseServerClient } from "./supabase-server";
+import {
+  METRICS_COLUMNS,
+  METRICS_TABLE,
+  toMonthlyRecord,
+  type MetricRow,
+} from "./supabase-mapping";
 import {
   PERIOD_MONTHS,
   type CategorySlice,
@@ -68,20 +75,56 @@ export async function getDashboardData(
  */
 async function readFrom(period: Period): Promise<DashboardResponse> {
   if (process.env.DATA_SOURCE === "supabase") {
-    // TODO(F-011): Supabase 조회로 교체한다. 바뀌는 건 이 갈래뿐이다.
+    const records = await fetchFromSupabase();
+    return { data: buildPayload(period, records), error: null };
+  }
+
+  return { data: buildPayload(period, MONTHLY_RECORDS), error: null };
+}
+
+/* ═══════════ Supabase 조회 ═══════════ */
+
+/**
+ * 36개월치를 통째로 읽는다.
+ *
+ * 기간별로 나눠 읽지 않는 이유: 분기(12개월)의 증감률을 내려면 직전 12개월도 필요해서
+ * 어차피 24개월을 읽어야 한다. 36행은 아주 작아서 한 번에 읽는 게 더 싸고 단순하다.
+ * (데이터가 몇 년치로 커지면 그때 기간별 조회로 바꾼다)
+ *
+ * 과거 → 최신 순으로 정렬해서 돌려준다. 아래 계산들이 그 순서를 전제한다.
+ */
+async function fetchFromSupabase(): Promise<MonthlyRecord[]> {
+  const supabase = getSupabaseServerClient();
+
+  const { data, error } = await supabase
+    .from(METRICS_TABLE)
+    .select(METRICS_COLUMNS)
+    .order("recorded_at", { ascending: true })
+    .returns<MetricRow[]>();
+
+  // 여기서 던지면 getDashboardData 가 받아서 계약대로 error 응답으로 바꾼다
+  if (error) {
+    throw new Error(`Supabase 조회 실패: ${error.message}`);
+  }
+
+  const records = (data ?? []).map(toMonthlyRecord);
+
+  // 데이터가 아예 없으면 화면이 텅 빈 채로 "정상"처럼 보인다. 그건 사고다.
+  // (0건이 에러가 아닌 건 '이 기간에 데이터가 없을 때' 이야기이고, 테이블이 비어 있는 건 다르다)
+  if (records.length === 0) {
     throw new Error(
-      "DATA_SOURCE=supabase 로 설정됐지만 Supabase 조회가 아직 없습니다.",
+      `${METRICS_TABLE} 테이블이 비어 있습니다. 시드를 넣었는지 확인하세요 (supabase/migrations/0002_*.sql).`,
     );
   }
 
-  return { data: buildPayload(period), error: null };
+  return records;
 }
 
-/* ═══════════ Mock: 시드를 잘라 페이로드로 ═══════════ */
+/* ═══════════ 시드를 잘라 페이로드로 ═══════════ */
 
 /** 한 기간에 필요한 데이터 전부를 한 덩어리로 만든다 */
-function buildPayload(period: Period): DashboardPayload {
-  const { current, previous } = sliceWindows(period);
+function buildPayload(period: Period, all: readonly MonthlyRecord[]): DashboardPayload {
+  const { current, previous } = sliceWindows(period, all);
 
   return {
     period,
@@ -95,15 +138,17 @@ function buildPayload(period: Period): DashboardPayload {
 /**
  * 기간에 해당하는 구간과, 증감률 비교에 쓸 '직전 동일 기간' 구간을 함께 잘라낸다.
  *
- * 시드가 24개월인 이유가 여기 있다. 분기(12개월)를 보고 있어도
- * 직전 12개월이 시드 안에 있어야 증감률을 계산할 수 있다.
+ * 데이터가 24개월 이상이어야 하는 이유가 여기 있다. 분기(12개월)를 보고 있어도
+ * 직전 12개월이 있어야 증감률을 계산할 수 있다. (Supabase 시드는 36개월)
  */
-function sliceWindows(period: Period): {
+function sliceWindows(
+  period: Period,
+  all: readonly MonthlyRecord[],
+): {
   current: MonthlyRecord[];
   previous: MonthlyRecord[];
 } {
   const months = PERIOD_MONTHS[period];
-  const all = MONTHLY_RECORDS;
 
   return {
     current: all.slice(all.length - months),

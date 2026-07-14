@@ -26,6 +26,7 @@ import InsightPanel from "@/components/InsightPanel";
 import KpiCard from "@/components/KpiCard";
 import { KPI_ICON } from "@/components/KpiIcons";
 import RevenueLineChart from "@/components/RevenueLineChart";
+import { useDashboardRealtime } from "@/components/useDashboardRealtime";
 import { buildInsights } from "@/lib/insights";
 import type {
   DashboardError,
@@ -113,6 +114,19 @@ export default function DashboardView({
     }
     void loadData(period);
   }, [period, loadData]);
+
+  /*
+    DB가 바뀌면 다시 불러온다.
+
+    새로고침 버튼과 **똑같은 loadData** 를 쓴다. 실시간용 갱신 경로를 따로 만들면
+    둘이 서로 어긋나기 시작한다 (한쪽만 에러 처리를 빼먹는 식으로).
+    지금 보고 있는 기간(period)으로 다시 부른다.
+  */
+  const handleRemoteChange = useCallback(() => {
+    void loadData(period);
+  }, [loadData, period]);
+
+  useDashboardRealtime(handleRemoteChange);
 
   return (
     <main className="mx-auto max-w-6xl px-base py-xl">

@@ -13,6 +13,15 @@ import DashboardView from "@/components/DashboardView";
 import { getDashboardData } from "@/lib/data-source";
 import type { Period } from "@/lib/types";
 
+/*
+  ⚠️ 이 줄이 없으면 Next.js가 **빌드 시점에 HTML을 구워** 정적 파일로 서빙한다.
+     그러면 배포된 화면이 영원히 '빌드할 때의 데이터'를 보여준다 —
+     DB를 고쳐도, DATA_SOURCE를 바꿔도 첫 화면은 그대로다.
+     매출은 계속 바뀌는 값이므로 요청마다 새로 그려야 한다.
+     (실제로 이 문제를 겪었다: Supabase가 죽었는데도 화면엔 옛 Mock 데이터가 떴다)
+*/
+export const dynamic = "force-dynamic";
+
 /** 첫 화면의 기본 기간 */
 const INITIAL_PERIOD: Period = "weekly";
 
